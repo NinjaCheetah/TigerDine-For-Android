@@ -21,6 +21,7 @@ import dev.ninjacheetah.tigerdine.ui.DonationScreen
 import dev.ninjacheetah.tigerdine.ui.FeedbackScreen
 import dev.ninjacheetah.tigerdine.ui.HomeScreen
 import dev.ninjacheetah.tigerdine.ui.VisitingChefsScreen
+import dev.ninjacheetah.tigerdine.ui.foodtrucks.FoodTruckParticipantsScreen
 import dev.ninjacheetah.tigerdine.ui.foodtrucks.FoodTruckScreen
 import dev.ninjacheetah.tigerdine.ui.menus.MenuItemScreen
 import dev.ninjacheetah.tigerdine.ui.menus.MenuScreen
@@ -119,6 +120,13 @@ fun TigerDineNavHost(
 
         composable(Routes.FOOD_TRUCKS) {
             FoodTruckScreen(
+                viewModel = viewModel,
+                navController = navController
+            )
+        }
+
+        composable(Routes.ALL_FOOD_TRUCKS) {
+            FoodTruckParticipantsScreen(
                 viewModel = viewModel,
                 navController = navController
             )
