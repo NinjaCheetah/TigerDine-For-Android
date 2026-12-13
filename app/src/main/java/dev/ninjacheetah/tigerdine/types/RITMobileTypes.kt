@@ -29,7 +29,8 @@ data class DiningLocationRMParser(
     val closesTime: String,
     val opensTime: String,
     val open24h: Boolean,
-    val openHours: Map<String, List<OpenHoursRM>>,
+    @Serializable(with = OpenHoursRMSerializer::class)
+    val openHours: Map<String, List<OpenHoursRM>> = emptyMap(),
     @Serializable(with = VisitingChefsRMSerializer::class)
     val visitingChefs: Map<String, List<VisitingChefRM>> = emptyMap(),
     @Serializable(with = DailySpecialsRMSerializer::class)
@@ -57,6 +58,32 @@ data class DiningLocationRMParser(
     class DailySpecialRM {
         override fun equals(other: Any?): Boolean = other is DailySpecialRM
         override fun hashCode(): Int = DailySpecialRM::class.hashCode()
+    }
+}
+
+object OpenHoursRMSerializer : KSerializer<Map<String, List<DiningLocationRMParser.OpenHoursRM>>> {
+    private val delegate = MapSerializer(
+        String.serializer(),
+        ListSerializer(DiningLocationRMParser.OpenHoursRM.serializer())
+    )
+    override val descriptor: SerialDescriptor = delegate.descriptor
+
+    override fun serialize(encoder: Encoder, value: Map<String, List<DiningLocationRMParser.OpenHoursRM>>) {
+        delegate.serialize(encoder, value)
+    }
+
+    override fun deserialize(decoder: Decoder): Map<String, List<DiningLocationRMParser.OpenHoursRM>> {
+        val jsonDecoder = decoder as? JsonDecoder ?: return emptyMap()
+        return try {
+            val element = jsonDecoder.decodeJsonElement()
+            if (element is JsonObject) {
+                jsonDecoder.json.decodeFromJsonElement(delegate, element)
+            } else {
+                emptyMap()
+            }
+        } catch (_: Exception) {
+            emptyMap()
+        }
     }
 }
 
